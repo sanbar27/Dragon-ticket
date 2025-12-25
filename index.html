@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dragon Services | Tickets</title>
+  <meta name="description" content="Premium Discord ticket bot — Support Tickets & Trade Tickets, clean panels, fast setup, logs, and more." />
+
+  <!-- OpenGraph preview -->
+  <meta property="og:title" content="Dragon Services | Tickets" />
+  <meta property="og:description" content="Premium Discord ticket bot — Support & Trade tickets, clean panels, fast setup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/dragon.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/dragon.png" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#070A12;
+      --bg2:#050815;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.09);
+      --border: rgba(255,255,255,.12);
+      --text:#EAF0FF;
+      --muted: rgba(234,240,255,.70);
+
+      --blue:#2f6bff;
+      --cyan:#35d5ff;
+      --violet:#8b5dff;
+
+      --shadow: 0 22px 70px rgba(0,0,0,.55);
+      --shadow2: 0 18px 55px rgba(0,0,0,.45);
+
+      --r: 18px;
+      --r2: 26px;
+      --font: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(47,107,255,.18), transparent 55%),
+        radial-gradient(900px 700px at 90% 30%, rgba(53,213,255,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* ---------- Premium background (grid + glow + noise) ---------- */
+    .bg{
+      position: fixed;
+      inset: 0;
+      z-index:-5;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .glowA, .glowB, .glowC{
+      position:absolute;
+      width: 680px; height: 680px;
+      border-radius: 999px;
+      filter: blur(60px);
+      opacity: .6;
+      transform: translate3d(0,0,0);
+      animation: float 10s ease-in-out infinite;
+    }
+    .glowA{ left:-220px; top:-160px; background: radial-gradient(circle at 30% 30%, rgba(47,107,255,.85), transparent 60%); }
+    .glowB{ right:-260px; top:-120px; background: radial-gradient(circle at 35% 35%, rgba(53,213,255,.75), transparent 60%); animation-duration: 12s;}
+    .glowC{ left: 20%; bottom:-360px; background: radial-gradient(circle at 35% 35%, rgba(139,93,255,.55), transparent 60%); animation-duration: 14s; opacity:.45;}
+
+    @keyframes float{
+      0%,100%{ transform: translate(0,0) scale(1); }
+      50%{ transform: translate(26px,-18px) scale(1.03); }
+    }
+
+    .grid{
+      position:absolute; inset:-40px;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 64px 64px;
+      opacity:.35;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    }
+
+    .noise{
+      position:absolute; inset:0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      opacity:.12;
+      mix-blend-mode: overlay;
+    }
+
+    /* Cursor glow */
+    .cursorGlow{
+      position: fixed;
+      width: 520px; height: 520px;
+      left: 0; top: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 30% 30%, rgba(47,107,255,.22), transparent 55%),
+                  radial-gradient(circle at 70% 70%, rgba(53,213,255,.14), transparent 60%);
+      filter: blur(28px);
+      opacity: .8;
+      pointer-events:none;
+      z-index:-4;
+    }
+
+    /* ---------- Top promo bar like screenshot ---------- */
+    .promo{
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 40px;
+      display:flex;
+      align-items:center;
+      gap: 22px;
+      padding: 0 18px;
+      background: linear-gradient(90deg, rgba(142,53,255,.92), rgba(47,107,255,.82));
+      color: rgba(255,255,255,.95);
+      font-weight: 900;
+      letter-spacing: .2px;
+      overflow:hidden;
+      border-bottom: 1px solid rgba(255,255,255,.15);
+    }
+    .promoTrack{
+      display:flex;
+      gap: 26px;
+      white-space:nowrap;
+      animation: marquee 18s linear infinite;
+      opacity:.95;
+    }
+    .promoItem{ display:flex; gap: 10px; align-items:center; }
+    .promo a{ color: #fff; text-decoration:none; opacity:.95; }
+    .promo a:hover{ text-decoration:underline; }
+    @keyframes marquee{
+      0%{ transform: translateX(0); }
+      100%{ transform: translateX(-40%); }
+    }
+
+    /* ---------- Navbar ---------- */
+    .nav{
+      position: sticky;
+      top: 40px;
+      z-index: 80;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 18px;
+      backdrop-filter: blur(14px);
+      background: rgba(6,8,16,.55);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .container{ max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+
+    .navLeft{ display:flex; gap:12px; align-items:center; min-width: 220px; }
+    .logo{
+      width: 44px; height:44px;
+      border-radius: 14px;
+      box-shadow: 0 0 40px rgba(47,107,255,.18);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      object-fit: cover;
+    }
+    .brandWrap{ line-height: 1.05; }
+    .brand{ font-weight: 900; letter-spacing:.2px; }
+    .subbrand{ font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .navMid{
+      display:flex;
+      gap: 22px;
+      align-items:center;
+      justify-content:center;
+      flex:1;
+    }
+    .navMid a{
+      color: rgba(234,240,255,.65);
+      text-decoration:none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      transition: .18s ease;
+    }
+    .navMid a:hover{
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+    }
+
+    .navRight{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      min-width: 220px;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-weight: 900;
+      cursor:pointer;
+      text-decoration:none;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease, filter .15s ease;
+      box-shadow: 0 14px 40px rgba(0,0,0,.25);
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.06); }
+    .btn:active{ transform: translateY(0px); }
+    .btn.primary{
+      background: linear-gradient(90deg, rgba(47,107,255,.98), rgba(53,213,255,.55));
+      border-color: rgba(53,213,255,.35);
+      box-shadow: 0 20px 60px rgba(47,107,255,.22);
+    }
+    .btn.primary:hover{ filter: brightness(1.05); }
+    .btn.ghost{ background: rgba(255,255,255,.03); }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(234,240,255,.75);
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .dot{
+      width:10px; height:10px;
+      border-radius: 50%;
+      background: #2cff7b;
+      box-shadow: 0 0 18px rgba(44,255,123,.35);
+    }
+
+    /* ---------- Hero like screenshot ---------- */
+    main{ padding-bottom: 60px; }
+    .hero{
+      padding: 56px 0 18px;
+      display:grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: 26px;
+      align-items: start;
+    }
+    @media (max-width: 940px){
+      .navMid{ display:none; }
+      .hero{ grid-template-columns:1fr; padding-top: 36px; }
+      .navLeft, .navRight{ min-width: auto; }
+    }
+
+    h1{
+      margin: 18px 0 10px;
+      font-size: clamp(38px, 4.2vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -1px;
+    }
+    .grad{
+      background: linear-gradient(90deg, var(--text), rgba(234,240,255,.65));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+    }
+    .lead{
+      margin: 0 0 18px;
+      color: rgba(234,240,255,.68);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 60ch;
+    }
+
+    .cta{ display:flex; flex-wrap:wrap; gap: 10px; margin: 18px 0 16px; }
+
+    .miniStats{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 560px){
+      .miniStats{ grid-template-columns: 1fr; }
+    }
+    .stat{
+      padding: 14px;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      box-shadow: 0 16px 44px rgba(0,0,0,.25);
+    }
+    .statTop{ font-size: 18px; opacity:.95; }
+    .statBig{ font-weight: 1000; margin-top: 6px; font-size: 18px; }
+    .statSub{ color: rgba(234,240,255,.65); font-size: 13px; margin-top: 4px; }
+
+    /* ---------- Right preview card ---------- */
+    .card{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      border-radius: var(--r2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardInner{ padding: 18px; }
+    .cardTop{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom: 12px;
+    }
+    .badge{
+      font-weight: 1000;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(47,107,255,.14);
+      border: 1px solid rgba(47,107,255,.25);
+    }
+    .chips{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .chip{
+      font-size: 12px;
+      font-weight: 1000;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(234,240,255,.88);
+    }
+
+    .panel{
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.10);
+      position: relative;
+      overflow:hidden;
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:-60px;
+      background: radial-gradient(circle at 20% 20%, rgba(47,107,255,.16), transparent 45%),
+                  radial-gradient(circle at 80% 40%, rgba(53,213,255,.10), transparent 55%);
+      filter: blur(18px);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .panel > *{ position: relative; z-index: 2; }
+
+    .panelTitle{ font-weight: 1000; font-size: 16px; }
+    .panelDesc{ color: rgba(234,240,255,.68); margin: 8px 0 12px; line-height:1.5; }
+
+    .panelBtns{ display:grid; grid-template-columns: 1fr; gap: 10px; }
+    .panelBtn{
+      text-align:left;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      font-weight: 1000;
+      cursor:pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .panelBtn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.07);
+      border-color: rgba(53,213,255,.25);
+    }
+    .smallNote{ color: rgba(234,240,255,.62); font-size: 12px; margin-top: 10px; }
+
+    /* ---------- Sections ---------- */
+    .section{ padding: 28px 0; }
+    .sectionHead{
+      display:flex; align-items:end; justify-content:space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section h2{
+      margin:0;
+      font-size: 28px;
+      letter-spacing: -0.4px;
+    }
+    .muted{ color: rgba(234,240,255,.65); }
+
+    .grid4{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 12px;
+    }
+    @media (max-width: 940px){
+      .grid4{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 560px){
+      .grid4{ grid-template-columns: 1fr; }
+    }
+
+    .feature{
+      padding: 16px;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow2);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+      position: relative;
+      overflow:hidden;
+    }
+    .feature::after{
+      content:"";
+      position:absolute; inset:-40px;
+      background: radial-gradient(circle at 15% 20%, rgba(47,107,255,.14), transparent 55%);
+      filter: blur(18px);
+      opacity: 0;
+      transition: .25s ease;
+    }
+    .feature:hover{
+      transform: translateY(-4px);
+      border-color: rgba(53,213,255,.25);
+      background: rgba(255,255,255,.04);
+    }
+    .feature:hover::after{ opacity: 1; }
+    .feature > *{ position: relative; z-index: 2; }
+
+    .icon{ font-size: 22px; }
+    .ftitle{ font-weight: 1000; margin-top: 8px; }
+    .ftext{ color: rgba(234,240,255,.65); margin-top: 6px; line-height: 1.55; }
+
+    /* Commands */
+    .cmdGrid{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 12px;
+    }
+    @media (max-width: 940px){
+      .cmdGrid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 560px){
+      .cmdGrid{ grid-template-columns: 1fr; }
+    }
+    .cmd{
+      padding: 18px 16px;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow2);
+      font-weight: 1000;
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      text-align:left;
+      position: relative;
+      overflow:hidden;
+    }
+    .cmd:hover{
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.045);
+      border-color: rgba(47,107,255,.35);
+    }
+    .cmd small{ color: rgba(234,240,255,.65); display:block; margin-top: 6px; font-weight: 800; }
+
+    /* FAQ */
+    details{
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow2);
+      padding: 14px 16px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight: 1000;
+      outline:none;
+    }
+    details p{ color: rgba(234,240,255,.65); margin: 10px 0 0; line-height:1.6; }
+
+    /* Footer */
+    .footer{
+      margin-top: 18px;
+      padding: 18px 0 42px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .footLeft{ display:flex; align-items:center; gap: 12px; }
+    .logoSm{ width: 36px; height: 36px; border-radius: 12px; border:1px solid rgba(255,255,255,.12); }
+    .footRight a{
+      color: rgba(234,240,255,.65);
+      text-decoration:none;
+      font-weight: 1000;
+      padding: 8px 10px;
+      border-radius: 14px;
+    }
+    .footRight a:hover{ background: rgba(255,255,255,.05); color: var(--text); }
+
+    /* Reveal animations */
+    .reveal{
+      opacity: 0;
+      transform: translateY(12px);
+      transition: .55s ease;
+    }
+    .reveal.show{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toast + toTop */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(53,213,255,.25);
+      background: rgba(7,10,18,.86);
+      color: rgba(234,240,255,.92);
+      box-shadow: 0 18px 60px rgba(0,0,0,.55);
+      display:none;
+      font-weight: 1000;
+      z-index: 120;
+    }
+    .toast.show{ display:block; }
+
+    .toTop{
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      cursor:pointer;
+      display:none;
+      z-index: 110;
+    }
+    .toTop.show{ display:grid; place-items:center; }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background -->
+  <div class="bg">
+    <div class="glowA"></div>
+    <div class="glowB"></div>
+    <div class="glowC"></div>
+    <div class="grid"></div>
+    <div class="noise"></div>
+    <div class="cursorGlow" id="cursorGlow"></div>
+  </div>
+
+  <!-- Top promo bar -->
+  <div class="promo">
+    <div class="promoTrack" aria-hidden="true">
+      <div class="promoItem">🔥 Best Ticket Bot</div>
+      <div class="promoItem">⚡ Clean Panels</div>
+      <div class="promoItem"><a href="#features">✨ Premium UI</a></div>
+      <div class="promoItem">🔒 Safe Permissions</div>
+      <div class="promoItem"><a id="promoInvite" href="#">➕ Add to Discord</a></div>
+
+      <div class="promoItem">🔥 Best Ticket Bot</div>
+      <div class="promoItem">⚡ Clean Panels</div>
+      <div class="promoItem"><a href="#features">✨ Premium UI</a></div>
+      <div class="promoItem">🔒 Safe Permissions</div>
+      <div class="promoItem"><a href="#commands">📌 Commands</a></div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="nav">
+    <div class="navLeft">
+      <img class="logo" src="assets/dragon.png" alt="Dragon Services" />
+      <div class="brandWrap">
+        <div class="brand">Dragon Services</div>
+        <div class="subbrand">Tickets Bot</div>
+      </div>
+    </div>
+
+    <nav class="navMid">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#commands">Commands</a>
+      <a href="#faq">FAQ</a>
+      <a href="#setup">Setup</a>
+    </nav>
+
+    <div class="navRight">
+      <button class="btn ghost" id="copyInviteBtn" type="button">📋 Copy Invite</button>
+      <a class="btn primary" id="inviteBtn" href="#" target="_blank" rel="noreferrer">➕ Add to Discord</a>
+    </div>
+  </header>
+
+  <main id="home" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="reveal">
+        <div class="pill">
+          <span class="dot"></span>
+          Online • Fast • Clean UI
+        </div>
+
+        <h1>
+          Ticket bot <span class="grad">premium</span> for Discord
+        </h1>
+
+        <p class="lead">
+          Support Tickets + Trade Tickets, premium panels, fast setup, logs, and clean permission checks.
+          Make your server look professional.
+        </p>
+
+        <div class="cta">
+          <a class="btn primary" id="inviteBtn2" href="#" target="_blank" rel="noreferrer">➕ Add to Discord</a>
+          <a class="btn" id="supportServerBtn" href="#" target="_blank" rel="noreferrer">💬 Support Server</a>
+          <button class="btn ghost" id="copyInviteBtn2" type="button">📋 Copy invite link</button>
+        </div>
+
+        <div class="miniStats">
+          <div class="stat">
+            <div class="statTop">⚡</div>
+            <div class="statBig" id="statA">Instant</div>
+            <div class="statSub">Ticket creation</div>
+          </div>
+          <div class="stat">
+            <div class="statTop">🧩</div>
+            <div class="statBig" id="statB">Panels</div>
+            <div class="statSub">Buttons + menus</div>
+          </div>
+          <div class="stat">
+            <div class="statTop">🔒</div>
+            <div class="statBig" id="statC">Safe</div>
+            <div class="statSub">Role checks</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="card">
+          <div class="cardInner">
+            <div class="cardTop">
+              <div class="badge">Ticket Panel</div>
+              <div class="chips">
+                <span class="chip">Support</span>
+                <span class="chip">Trade</span>
+                <span class="chip">Logs</span>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panelTitle">Open a ticket</div>
+              <div class="panelDesc">Choose what you need and the bot creates a private channel.</div>
+
+              <div class="panelBtns">
+                <button class="panelBtn" type="button">🎟️ Support Ticket</button>
+                <button class="panelBtn" type="button">🤝 Trade Ticket</button>
+              </div>
+
+              <div class="smallNote">Tip: staff can <b>/close</b> inside ticket channels.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card reveal">
+          <div class="cardInner" style="display:grid; gap:10px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="badge" style="background:rgba(53,213,255,.12);border-color:rgba(53,213,255,.25)">✅ Clean design</div>
+              <div class="muted" style="font-weight:900;">Dark blue + glow</div>
+            </div>
+            <div class="muted" style="line-height:1.6;">
+              This page is fully static (works on GitHub Pages). Edit text + links and you’re done.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="sectionHead">
+        <h2>Features</h2>
+        <div class="muted" style="font-weight:900;">Premium UX • Safe permissions • Fast setup</div>
+      </div>
+
+      <div class="grid4">
+        <div class="feature reveal">
+          <div class="icon">🎛️</div>
+          <div class="ftitle">Setup Panel</div>
+          <div class="ftext">Owner-only setup. Pick categories, staff roles, logs channel, and post panels.</div>
+        </div>
+        <div class="feature reveal">
+          <div class="icon">🔐</div>
+          <div class="ftitle">Private Tickets</div>
+          <div class="ftext">Tickets are private by default (user + staff only). No leaks.</div>
+        </div>
+        <div class="feature reveal">
+          <div class="icon">🧾</div>
+          <div class="ftitle">Logs</div>
+          <div class="ftext">Ticket create/close gets logged to a channel so staff don’t miss anything.</div>
+        </div>
+        <div class="feature reveal">
+          <div class="icon">⚡</div>
+          <div class="ftitle">Fast & Clean</div>
+          <div class="ftext">Buttons + dropdowns, clean embeds, minimal spam, premium look.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commands -->
+    <section id="commands" class="section">
+      <div class="sectionHead">
+        <h2>Commands</h2>
+        <div class="muted">Click to copy</div>
+      </div>
+
+      <div class="cmdGrid">
+        <button class="cmd reveal" data-copy="/help">
+          /help
+          <small>Public help panel</small>
+        </button>
+        <button class="cmd reveal" data-copy="/close">
+          /close
+          <small>Close a ticket channel</small>
+        </button>
+        <button class="cmd reveal" data-copy="?setup">
+          ?setup
+          <small>Owner setup panel</small>
+        </button>
+        <button class="cmd reveal" data-copy="Invite Link">
+          Invite link
+          <small>Copies your bot invite</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="sectionHead">
+        <h2>FAQ</h2>
+        <div class="muted">Quick answers</div>
+      </div>
+
+      <div style="display:grid; gap:12px;">
+        <details class="reveal">
+          <summary>Why does it say “Finish setup” when I click the panel?</summary>
+          <p>If a server isn’t configured (categories/roles/log channel), the bot should block ticket creation and show a message to finish setup first.</p>
+        </details>
+
+        <details class="reveal">
+          <summary>How long do slash commands take to show in any server?</summary>
+          <p>Usually fast. If they are global commands, Discord can take longer to fully cache them everywhere.</p>
+        </details>
+
+        <details class="reveal">
+          <summary>How do I change the icon in the tab + preview?</summary>
+          <p>Replace <b>assets/dragon.png</b>. It is used for favicon + OpenGraph preview.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Setup -->
+    <section id="setup" class="section">
+      <div class="sectionHead">
+        <h2>Publish (GitHub Pages)</h2>
+        <div class="muted">No hosting cost</div>
+      </div>
+
+      <div class="card reveal">
+        <div class="cardInner" style="line-height:1.8; color: rgba(234,240,255,.72);">
+          <ol style="margin:0; padding-left: 18px;">
+            <li>Create a GitHub repo (example: <b>dragon-services-site</b>).</li>
+            <li>Upload <b>index.html</b> and the folder <b>assets/dragon.png</b>.</li>
+            <li>Go to repo <b>Settings → Pages</b>.</li>
+            <li><b>Deploy from a branch</b> → branch <b>main</b> → folder <b>/(root)</b>.</li>
+            <li>Save. GitHub gives you a <b>github.io</b> link.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footLeft">
+        <img class="logoSm" src="assets/dragon.png" alt="Dragon Services" />
+        <div>
+          <div class="brand">Dragon Services</div>
+          <div class="muted">© <span id="year"></span> • Tickets Bot</div>
+        </div>
+      </div>
+      <div class="footRight">
+        <a href="#home">Back to top</a>
+      </div>
+    </footer>
+  </main>
+
+  <button id="toTop" class="toTop" type="button" aria-label="Back to top">⬆️</button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ====== CONFIG (edit only here) ======
+    const CLIENT_ID = "1442592762108186675";
+
+    // If you have a support server invite, put it here:
+    // Example: "https://discord.gg/xxxx"
+    const SUPPORT_SERVER_INVITE = "https://discord.com/oauth2/authorize?client_id=1442592762108186675";
+
+    // Recommended permissions for ticket bot (you can change)
+    const PERMISSIONS = "277025770560";
+
+    // Build invite URL
+    const INVITE_URL =
+      `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}` +
+      `&scope=bot%20applications.commands&permissions=${PERMISSIONS}`;
+
+    // ====== ELEMENTS ======
+    const inviteBtn = document.getElementById("inviteBtn");
+    const inviteBtn2 = document.getElementById("inviteBtn2");
+    const promoInvite = document.getElementById("promoInvite");
+    const supportServerBtn = document.getElementById("supportServerBtn");
+
+    const copyInviteBtn = document.getElementById("copyInviteBtn");
+    const copyInviteBtn2 = document.getElementById("copyInviteBtn2");
+
+    const toast = document.getElementById("toast");
+    const toTop = document.getElementById("toTop");
+    const year = document.getElementById("year");
+    const cursorGlow = document.getElementById("cursorGlow");
+
+    // Set links
+    inviteBtn.href = INVITE_URL;
+    inviteBtn2.href = INVITE_URL;
+    promoInvite.href = INVITE_URL;
+    supportServerBtn.href = SUPPORT_SERVER_INVITE;
+
+    year.textContent = new Date().getFullYear();
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> toast.classList.remove("show"), 1700);
+    }
+
+    // Copy invite
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast("Copied ✅");
+      }catch{
+        showToast("Copy failed ❌");
+      }
+    }
+    copyInviteBtn.addEventListener("click", ()=>copyText(INVITE_URL));
+    copyInviteBtn2.addEventListener("click", ()=>copyText(INVITE_URL));
+
+    // Copy command buttons
+    document.querySelectorAll("[data-copy]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const text = btn.getAttribute("data-copy");
+        if(text === "Invite Link") return copyText(INVITE_URL);
+        copyText(text);
+      });
+    });
+
+    // Scroll to top button
+    window.addEventListener("scroll", ()=>{
+      if(window.scrollY > 500) toTop.classList.add("show");
+      else toTop.classList.remove("show");
+    });
+    toTop.addEventListener("click", ()=>window.scrollTo({top:0, behavior:"smooth"}));
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries)=>{
+      for(const e of entries){
+        if(e.isIntersecting) e.target.classList.add("show");
+      }
+    }, {threshold: 0.15});
+    document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+    // Cursor glow follow
+    window.addEventListener("mousemove", (e)=>{
+      cursorGlow.style.left = e.clientX + "px";
+      cursorGlow.style.top = e.clientY + "px";
+    }, {passive:true});
+  </script>
+</body>
+</html>
